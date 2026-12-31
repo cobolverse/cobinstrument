@@ -1,9 +1,9 @@
 ---
 id: program-instrumentation
 title: Preserve program behaviour while tracing entry and normal exit
-status: proposed
+status: approved
 owner: "@iladin"
-approved_by: ""
+approved_by: "@iladin"
 interfaces: [cobinstrument, cobinstrument-map]
 ---
 

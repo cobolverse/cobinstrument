@@ -1,9 +1,9 @@
 ---
 id: interactive-pages
 title: The Living COBOL Program
-status: proposed
+status: approved
 owner: "@iladin"
-approved_by: ""
+approved_by: "@iladin"
 interfaces: [pages]
 ---
 
