@@ -97,6 +97,25 @@ def contracts():
         invoke(FREE.replace(b'move 37',bad+b'\nmove 37'),rc=5)
     for bad in [b'',FREE.replace(b'goback.',b'.'),FREE.replace(b'\ngoback.',b' goback.'),FREE.replace(b'Hi.',b'Hi recursive.'),FREE.replace(b'Hi.',b'"Hi".'),FREE.replace(b'Hi.',b'CI-HI.')]:
         invoke(bad,rc=5)
+    # TC-INST-013 TC-INST-016 Unsupported operand and record shapes.
+    for operand in (b'ADDRESS OF RETURN-CODE', b'LENGTH OF RETURN-CODE',
+                    b'RETURN-CODE(1:1)', b'FUNCTION TRIM("ABC")', b'SPACE'):
+        invoke(FREE.replace(b'move 37',b'DISPLAY '+operand+b'\nmove 37'),rc=5)
+    for declaration in (b'01 V PIC 99V9.',b'01 V PIC X(5) OCCURS 2 TIMES.',
+                        b'01 V PIC X.\n 88 Y VALUE "Y".', b'01 V PIC X VALUE SPACE.',
+                        b'01 V PIC X EXTERNAL.', b'01 V PIC 99 COMP-5.', b'01 V PIC S99.'):
+        invoke(FREE.replace(b'procedure',declaration+b'\nprocedure'),rc=5)
+    for statement in (b'ADD 1 TO RETURN-CODE ON SIZE ERROR CONTINUE END-ADD',
+                      b'PERFORM HI THRU LO', b'DISPLAY "exit" UPON STDERR',
+                      b'CALL RETURN-CODE', b'IF 1 = 1 CONTINUE.'):
+        invoke(FREE.replace(b'move 37',statement+b'\nmove 37'),rc=5)
+    fixed=(BENCH/'arith.cbl').read_bytes()
+    line=b'      *'.ljust(80)
+    invoke(fixed+line+b'\n','fixed')
+    for prefix in (line+b' ',b' '.ljust(72)+b'X',b'      !'):
+        invoke(prefix+b'\n'+fixed,'fixed',4)
+    for indicator in (b'-',b'd',b'D'):
+        invoke(b'      '+indicator+b'\n'+fixed,'fixed',5)
     # TC-INST-021
     for n in [b'A',b'A'*30,b'A'*31,b'A-']:
         invoke(FREE.replace(b'Hi.',n+b'.'),rc=5 if len(n)>30 or n.endswith(b'-') else 0)

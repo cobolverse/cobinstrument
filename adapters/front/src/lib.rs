@@ -4,6 +4,29 @@
 use cobfront::{ast::*, lexer::TokKind, source::SourceFormat, visit, Pos};
 use std::collections::HashSet;
 
+// Lexical words alone cannot distinguish e.g. a name from its address.
+// Preserve this distinction while projecting the cobfront expression tree.
+fn scalar(value: &Operand) -> bool {
+    matches!(value, Operand::Ident { .. } | Operand::Literal { .. })
+}
+fn arithmetic(expr: &Expr) -> bool {
+    match expr {
+        Expr::Operand { operand } => scalar(operand),
+        Expr::Neg { expr } | Expr::Plus { expr } => arithmetic(expr),
+        Expr::Binary { left, right, .. } => arithmetic(left) && arithmetic(right),
+    }
+}
+fn comparison(cond: &Cond) -> bool {
+    match cond {
+        Cond::Relation { left, right, .. } => arithmetic(left) && arithmetic(right),
+        Cond::Not { cond } => comparison(cond),
+        Cond::And { left, right } | Cond::Or { left, right } => {
+            comparison(left) && comparison(right)
+        }
+        _ => false,
+    }
+}
+
 struct Events {
     rows: Vec<u8>,
     lines: Vec<usize>,
@@ -39,32 +62,38 @@ impl Events {
             }
             let kind = match &s.stmt {
                 Stmt::Display {
+                    items,
                     upon: None,
                     handlers,
                     ..
-                } if handlers.is_empty() => "DISPLAY",
+                } if handlers.is_empty() && items.iter().all(scalar) => "DISPLAY",
                 Stmt::Add {
                     corresponding: false,
+                    operands,
                     handlers,
                     ..
-                } if handlers.is_empty() => "ADD",
+                } if handlers.is_empty() && operands.iter().all(scalar) => "ADD",
                 Stmt::Subtract {
                     corresponding: false,
+                    operands,
                     handlers,
                     ..
-                } if handlers.is_empty() => "SUBTRACT",
-                Stmt::Compute { handlers, .. } if handlers.is_empty() => "COMPUTE",
+                } if handlers.is_empty() && operands.iter().all(scalar) => "SUBTRACT",
+                Stmt::Compute { handlers, expr, .. } if handlers.is_empty() && arithmetic(expr) => {
+                    "COMPUTE"
+                }
                 Stmt::Move {
                     corresponding: false,
+                    from,
                     ..
-                } => "MOVE",
+                } if scalar(from) => "MOVE",
                 Stmt::Continue => "CONTINUE",
-                Stmt::If { .. } => "IF",
+                Stmt::If { cond, .. } if comparison(cond) => "IF",
                 Stmt::Perform {
                     target: None,
-                    kind: PerformKind::Until { .. },
+                    kind: PerformKind::Until { cond, .. },
                     body: Some(_),
-                } => "PERFORM",
+                } if comparison(cond) => "PERFORM",
                 Stmt::GoBack { returning: None } => "GOBACK",
                 Stmt::Stop {
                     kind: StopKind::Run { returning: None },
@@ -177,7 +206,11 @@ fn parse(text: &str, free: bool, generated: bool) -> Vec<u8> {
                         ev.unsupported(i.pos);
                     }
                 }
+                if let Some(child) = i.children.first() {
+                    ev.unsupported(child.pos);
+                }
                 if i.level != 1
+                    || !matches!(i.value, None | Some(Value::Literal { .. }))
                     || i.redefines.is_some()
                     || i.sign.is_some()
                     || i.occurs.is_some()
