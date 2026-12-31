@@ -95,7 +95,7 @@ jobs:
           persist-credentials: false
       - name: Toolchain
         run: sudo apt-get update -qq && sudo apt-get install -y -qq $APT_PACKAGES
-      - uses: cobolverse/cobcov@8331f907cb3c8b02685600354773be594076d9ba # pinned coverage runner
+      - uses: cobolverse/cobcov@8331f907cb3c8b02685600354773be594076d9ba # main 2026-12-19
         with:
           cutlass: "false"
       - name: make eval-selfcheck
