@@ -8,8 +8,8 @@ PYTHON   ?= python3
 # GnuCOBOL's default C flags repeat -D_FORTIFY_SOURCE and gcc warns about it.
 export COB_CFLAGS ?= -pipe
 
-BIN      := build/cardchk
-APP_SRC  := src/app/CARDCHK.cbl
+BIN      := build/cobinstrument
+APP_SRC  := src/app/COBINSTRUMENT.cbl
 LIB_SRC  := $(wildcard src/lib/*.cbl)
 COPYBOOK := $(wildcard src/copy/*.cpy)
 
@@ -27,11 +27,20 @@ help: ## list the targets
 setup: ## check the toolchain, install what's missing (idempotent)
 	@scripts/setup.sh
 
-build: $(BIN) ## compile build/cardchk
+build: $(BIN) ## compile build/cobinstrument
 
-$(BIN): $(APP_SRC) $(LIB_SRC) $(COPYBOOK)
+FRONT = build/rust/release/libcifront.a
+STATIC = -K CIREAD -K CIWRITE -K CIPARSE -K CICHECK
+
+$(FRONT): adapters/front/src/lib.rs adapters/front/Cargo.toml adapters/front/Cargo.lock third_party/cobotel/OTELREC.cpy
+	cargo build --manifest-path adapters/front/Cargo.toml --locked --release --target-dir build/rust
+
+build/os.o: adapters/front/os.c
 	@mkdir -p build
-	$(COBC) -x $(COBFLAGS) -I src/copy -o $@ $(APP_SRC) $(LIB_SRC)
+	$(CC) -Wall -Werror -O2 -c $< -o $@
+
+$(BIN): $(APP_SRC) $(LIB_SRC) $(COPYBOOK) $(FRONT) build/os.o
+	$(COBC) -x $(COBFLAGS) $(STATIC) -I src/copy -o $@ $(APP_SRC) $(LIB_SRC) build/os.o $(FRONT) -ldl -lpthread -lm
 
 test: ## every test suite: unit, property, golden
 	@scripts/test.sh
