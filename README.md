@@ -29,6 +29,7 @@ make build sdk
 build/cobinstrument --instrument=program \
   --format=fixed --source examples/sorter.cbl \
   --output build/sorter.cbl
+export COB_CFLAGS="-pipe -std=gnu17"
 cobc -x -fixed -Wall -Werror -O2 -K COBOTEL \
   -I build/sdk/src/copy -o build/sorter \
   build/sorter.cbl build/sdk/build/libcobotel.a -lcurl
