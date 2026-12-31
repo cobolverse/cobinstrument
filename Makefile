@@ -33,7 +33,7 @@ FRONT = build/rust/release/libcifront.a
 STATIC = -K CIREAD -K CIWRITE -K CIPARSE -K CICHECK
 
 $(FRONT): adapters/front/src/lib.rs adapters/front/Cargo.toml adapters/front/Cargo.lock third_party/cobotel/OTELREC.cpy
-	cargo build --manifest-path adapters/front/Cargo.toml --locked --release --target-dir build/rust
+	cargo build --lib --manifest-path adapters/front/Cargo.toml --locked --release --target-dir build/rust
 
 build/os.o: adapters/front/os.c
 	@mkdir -p build
