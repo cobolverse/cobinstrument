@@ -7,6 +7,8 @@ COBFLAGS ?= -Wall -Werror
 PYTHON   ?= python3
 # GnuCOBOL's default C flags repeat -D_FORTIFY_SOURCE and gcc warns about it.
 export COB_CFLAGS ?= -pipe
+override COB_CFLAGS := $(COB_CFLAGS) -std=gnu17
+export COB_CFLAGS
 
 BIN      := build/cobinstrument
 APP_SRC  := src/app/COBINSTRUMENT.cbl
@@ -121,3 +123,17 @@ fault-tests: build
 .PHONY: sdk
 sdk: ## fetch and build the pinned output SDK for differential tests
 	@scripts/sdk.sh
+
+.PHONY: site site-check site-capture ranges
+ranges: build sdk
+	cargo build --manifest-path adapters/front/Cargo.toml --locked --release --bin ranges --target-dir build/rust
+
+site-capture: ranges ## refresh measured synthetic fixtures after reviewing producers
+	$(PYTHON) scripts/fixtures.py --capture
+
+site: ## package reviewed public assets
+	$(PYTHON) scripts/package_site.py
+
+site-check: site ranges ## replay fixtures and compare cobgl with GnuCOBOL
+	$(PYTHON) scripts/fixtures.py
+	node tests/browser/verify.mjs

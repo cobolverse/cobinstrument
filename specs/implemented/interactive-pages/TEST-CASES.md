@@ -1,6 +1,6 @@
 # Acceptance for The Living COBOL Program
 
-All checks below are proposed. No reference images or runtime results have been produced.
+For coverage and remaining manual checks see IMPLEMENTATION.md.
 
 | ID | Action | Expected |
 |---|---|---|

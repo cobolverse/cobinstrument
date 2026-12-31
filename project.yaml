@@ -44,6 +44,8 @@ commands:
   mutation: make mutation
   validate: make validate     # everything above; run before every PR
   eval_selfcheck: make eval-selfcheck
+  site: make site
+  site_check: make site-check
 
 architecture:
   components:
@@ -68,11 +70,16 @@ architecture:
       kind: main
       description: Validate, plan and emit a program span and source map.
       depends_on: [lib, copybooks, front]
+    - name: pages
+      path: site
+      kind: tool
+      description: Static source explorer with BUILDING and cob3d.
+      depends_on: []
     - name: tests
       path: tests
       kind: test
       description: Unit (cutlass), property and golden tests.
-      depends_on: [lib, app, copybooks, front]
+      depends_on: [lib, app, copybooks, front, pages]
 
   constraints:
     - rule: no_dependency
@@ -85,7 +92,7 @@ architecture:
       reason: Copybooks are leaves; a COPY inside a COPY hides layout changes.
     - rule: no_cycles
     - rule: no_go_to
-      in: [lib, app]
+      in: [lib, app, pages]
       reason: Structured code only, so paragraphs can be tested alone.
 
   entry_points:
@@ -96,6 +103,10 @@ architecture:
 # Public interfaces. Changing a stable one is a breaking change: it needs a
 # spec in specs/proposed/, the owners' approval and a major version bump.
 interfaces:
+  - name: pages
+    kind: api
+    spec: specs/implemented/interactive-pages/SPEC.md
+    stability: experimental
   - name: cobinstrument
     kind: cli
     spec: specs/implemented/program-instrumentation/SPEC.md
@@ -148,3 +159,5 @@ generated:
     command: make docs
   - path: build/
     command: make build
+  - path: build/pages
+    command: make site

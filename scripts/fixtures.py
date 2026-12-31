@@ -13,7 +13,7 @@ from program import invoke, compile_job, run_job, one_span, CLI
 write='--capture' in sys.argv
 site=Path('site')
 assets=[]
-revision=check_output(['git','log','-1','--format=%H','--','src','examples','adapters/front'],text=True).strip()
+revision=check_output(["git","rev-parse","HEAD"],text=True).strip() if write else json.loads((site/"manifest.json").read_text())["producer"]
 sdk=Path('third_party/cobotel/VERSION').read_text().strip()
 for name,fmt in [('sorter','fixed'),('postage','free'),('dispatch','fixed')]:
     raw=Path('examples',name+'.cbl').read_bytes()

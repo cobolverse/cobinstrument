@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: MIT
+// TC-PAGE-001 TC-PAGE-002 TC-PAGE-003 TC-PAGE-004 TC-PAGE-005
+// TC-PAGE-006 TC-PAGE-007 TC-PAGE-008 TC-PAGE-009 TC-PAGE-010 TC-PAGE-011
+module.exports=async({page,gpu,width,assert})=>{
+  const text=s=>page.locator(s).innerText()
+  assert(await page.locator('#play').isDisabled())
+  assert.equal(await text('#stdout'),'PACKS 06')
+  assert.match(await text('#span'),/1 measured/)
+  await page.click('#original')
+  assert.match(await text('#span'),/0 spans/)
+  await page.click('#program')
+  await page.click('#step');await page.click('#step')
+  assert.match(await text('#focus'),/12–15/)
+  await page.click('#expand')
+  assert.match(await text('#bounds'),/ADD 1 TO PACKS/)
+  await page.locator('#rightcode .added').first().click()
+  assert.match(await text('#lookup'),/declarations/)
+  await page.selectOption('#sample','1')
+  assert.equal(await text('#stdout'),'FEE 11')
+  assert.equal(await text('#counter'),'1 / 5')
+  await page.selectOption('#sample','2')
+  await page.click('#program')
+  assert.match(await text('#lookup'),/CI-05 line=6/)
+  assert.match(await text('#verb'),/DOCK/)
+  await page.selectOption('#sample','0')
+  if(gpu){
+    const initial=await page.locator('#pin').boundingBox()
+    await page.click('#right');await page.click('#reset')
+    const reset=await page.locator('#pin').boundingBox()
+    assert(Math.abs(initial.x-reset.x)<=1&&Math.abs(initial.y-reset.y)<=1)
+    await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+  }
+  await page.locator('#fallback').waitFor({state:'visible'})
+  await page.locator('#fallback button').nth(2).click()
+  assert.match(await text('#focus'),/12–15/)
+  if(width===1440){
+    await page.route('**/data/sorter.json',r=>r.fulfill({body:'{}'}))
+    await page.reload()
+    await page.waitForSelector('#error:not([hidden])')
+    assert.match(await text('#error'),/Digest mismatch/)
+    await page.unroute('**/data/sorter.json')
+    await page.click('#retry')
+    await page.waitForSelector('#workspace:not([hidden])')
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.click('#play')
+    assert.equal(await text('#play'),'Pause')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForSelector('#play:disabled')
+  }
+}

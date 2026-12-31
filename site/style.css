@@ -73,3 +73,4 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding:36px 0}
 #error{padding:24px}
 @media(max-width:900px){nav{gap:10px 16px}.brand{width:100%}.columns,.docs{grid-template-columns:1fr}.inspector{border:0;border-top:1px solid var(--line)}}
 @media(max-width:700px){#view{height:318px}.bar,#transport{padding:12px;gap:9px}.bar label{width:100%}.spacer{display:none}#demo{padding-top:24px}#sources{display:block}.pair button{font-size:13px;text-align:center;padding:12px 4px}.pair button[aria-pressed=true]{color:var(--mint);box-shadow:inset 0 -2px var(--mint)}.before #rightcode,.after #leftcode{display:none}progress{display:none}button{padding:9px 10px}.inspector{padding:18px}select{max-width:77%}}
+.docs section,.inspector,.columns>div{min-width:0;overflow-wrap:anywhere}

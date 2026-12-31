@@ -76,6 +76,9 @@ def analyse(root: Path, data: dict):
         for pid in src.program_ids():
             programs[pid] = comp
 
+    # cob3d supplies these COPY records dynamically in its JS table builders.
+    # Only the exact vendored engine tree may use those generated names.
+    books = set("WAY SHRINK FROM SHAPES CAST PLATES GLOWTABLE FILMED LETTERS SUNPIC PRINTED MATERIAL MAPS RANGE MESH DECK".split())
     seen = set()
     native = root / "adapters/front/os.c"
     source = native.read_text() if native.is_file() else ""
@@ -86,6 +89,8 @@ def analyse(root: Path, data: dict):
         comp = owner[rel]
         for line, name in src.copies():
             target = copybooks.get(name)
+            if comp == "pages" and rel.startswith("site/engine/cobol/") and name in books:
+                target = "pages"
             if target is None:
                 errors.append(f"{rel}:{line}: COPY {name}: no copybook"
                               f" {name}.cpy in any component.")
