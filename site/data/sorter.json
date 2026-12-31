@@ -1,0 +1,134 @@
+{
+  "name": "sorter",
+  "format": "fixed",
+  "original": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SORTER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BATCH-NO PIC 9 VALUE 0.\n       01  SLOT-NO  PIC 9 VALUE 0.\n       01  PACKS    PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       SORT-PACKS.\n           PERFORM UNTIL BATCH-NO = 2\n               MOVE 0 TO SLOT-NO\n               PERFORM UNTIL SLOT-NO = 3\n                   ADD 1 TO PACKS\n                   ADD 1 TO SLOT-NO\n               END-PERFORM\n               ADD 1 TO BATCH-NO\n           END-PERFORM\n           DISPLAY \"PACKS \" PACKS\n           STOP RUN.\n",
+  "stdout": "PACKS 06\n",
+  "path": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    13,
+    14,
+    13,
+    14,
+    16,
+    11,
+    12,
+    13,
+    14,
+    13,
+    14,
+    13,
+    14,
+    16,
+    18,
+    19
+  ],
+  "ranges": [
+    {
+      "program": "SORTER",
+      "kind": "loop",
+      "start": 10,
+      "end": 17,
+      "offset": 276,
+      "lastToken": 518
+    },
+    {
+      "program": "SORTER",
+      "kind": "statement",
+      "start": 11,
+      "end": 11,
+      "offset": 318,
+      "lastToken": 328
+    },
+    {
+      "program": "SORTER",
+      "kind": "loop",
+      "start": 12,
+      "end": 15,
+      "offset": 351,
+      "lastToken": 462
+    },
+    {
+      "program": "SORTER",
+      "kind": "statement",
+      "start": 13,
+      "end": 13,
+      "offset": 396,
+      "lastToken": 405
+    },
+    {
+      "program": "SORTER",
+      "kind": "statement",
+      "start": 14,
+      "end": 14,
+      "offset": 430,
+      "lastToken": 439
+    },
+    {
+      "program": "SORTER",
+      "kind": "statement",
+      "start": 16,
+      "end": 16,
+      "offset": 489,
+      "lastToken": 498
+    },
+    {
+      "program": "SORTER",
+      "kind": "statement",
+      "start": 18,
+      "end": 18,
+      "offset": 541,
+      "lastToken": 558
+    },
+    {
+      "program": "SORTER",
+      "kind": "exit",
+      "start": 19,
+      "end": 19,
+      "offset": 575,
+      "lastToken": 580
+    }
+  ],
+  "instrumented": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SORTER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BATCH-NO PIC 9 VALUE 0.\n       01  SLOT-NO  PIC 9 VALUE 0.\n       01  PACKS    PIC 99 VALUE 0.\n       COPY OTELREC.\n       01  CI-SAVED PIC S9(9) COMP-5.\n       01  CI-LIVE PIC 9.\n           88 CI-READY VALUE 1.\n       01  CI-ACTIVE PIC 9.\n           88 CI-STARTED VALUE 1.\n       PROCEDURE DIVISION.\n       SORT-PACKS.\n           MOVE RETURN-CODE TO CI-SAVED\n           MOVE 0 TO CI-LIVE CI-ACTIVE\n           INITIALIZE OTEL-REC\n           MOVE \"INIT\" TO OTEL-OP\n           CALL \"COBOTEL\" USING OTEL-REC\n               ON EXCEPTION CONTINUE\n               NOT ON EXCEPTION\n                   IF OTEL-OK SET CI-READY TO TRUE END-IF\n           END-CALL\n           IF CI-READY\n               MOVE \"SORTER\" TO OTEL-NAME\n               MOVE \"START\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n                   NOT ON EXCEPTION\n                     IF OTEL-OK SET CI-STARTED TO TRUE END-IF\n               END-CALL\n           END-IF\n           MOVE CI-SAVED TO RETURN-CODE\n           PERFORM UNTIL BATCH-NO = 2\n               MOVE 0 TO SLOT-NO\n               PERFORM UNTIL SLOT-NO = 3\n                   ADD 1 TO PACKS\n                   ADD 1 TO SLOT-NO\n               END-PERFORM\n               ADD 1 TO BATCH-NO\n           END-PERFORM\n           DISPLAY \"PACKS \" PACKS\n           MOVE RETURN-CODE TO CI-SAVED\n           IF CI-STARTED\n               MOVE \"END\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n           END-IF\n           IF CI-READY\n               MOVE \"FLUSH\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n               MOVE \"STOP\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n           END-IF\n           MOVE CI-SAVED TO RETURN-CODE\n           STOP RUN.\n",
+  "mapping": "{\"version\":1,\"program\":\"SORTER\",\"format\":\"fixed\",\"lines\":[{\"out\":1,\"in\":1,\"kind\":\"source\"},{\"out\":2,\"in\":2,\"kind\":\"source\"},{\"out\":3,\"in\":3,\"kind\":\"source\"},{\"out\":4,\"in\":4,\"kind\":\"source\"},{\"out\":5,\"in\":5,\"kind\":\"source\"},{\"out\":6,\"in\":6,\"kind\":\"source\"},{\"out\":7,\"in\":7,\"kind\":\"source\"},{\"out\":8,\"in\":8,\"kind\":\"declarations\"},{\"out\":9,\"in\":8,\"kind\":\"declarations\"},{\"out\":10,\"in\":8,\"kind\":\"declarations\"},{\"out\":11,\"in\":8,\"kind\":\"declarations\"},{\"out\":12,\"in\":8,\"kind\":\"declarations\"},{\"out\":13,\"in\":8,\"kind\":\"declarations\"},{\"out\":14,\"in\":8,\"kind\":\"source\"},{\"out\":15,\"in\":9,\"kind\":\"source\"},{\"out\":16,\"in\":10,\"kind\":\"entry\"},{\"out\":17,\"in\":10,\"kind\":\"entry\"},{\"out\":18,\"in\":10,\"kind\":\"entry\"},{\"out\":19,\"in\":10,\"kind\":\"entry\"},{\"out\":20,\"in\":10,\"kind\":\"entry\"},{\"out\":21,\"in\":10,\"kind\":\"entry\"},{\"out\":22,\"in\":10,\"kind\":\"entry\"},{\"out\":23,\"in\":10,\"kind\":\"entry\"},{\"out\":24,\"in\":10,\"kind\":\"entry\"},{\"out\":25,\"in\":10,\"kind\":\"entry\"},{\"out\":26,\"in\":10,\"kind\":\"entry\"},{\"out\":27,\"in\":10,\"kind\":\"entry\"},{\"out\":28,\"in\":10,\"kind\":\"entry\"},{\"out\":29,\"in\":10,\"kind\":\"entry\"},{\"out\":30,\"in\":10,\"kind\":\"entry\"},{\"out\":31,\"in\":10,\"kind\":\"entry\"},{\"out\":32,\"in\":10,\"kind\":\"entry\"},{\"out\":33,\"in\":10,\"kind\":\"entry\"},{\"out\":34,\"in\":10,\"kind\":\"entry\"},{\"out\":35,\"in\":10,\"kind\":\"source\"},{\"out\":36,\"in\":11,\"kind\":\"source\"},{\"out\":37,\"in\":12,\"kind\":\"source\"},{\"out\":38,\"in\":13,\"kind\":\"source\"},{\"out\":39,\"in\":14,\"kind\":\"source\"},{\"out\":40,\"in\":15,\"kind\":\"source\"},{\"out\":41,\"in\":16,\"kind\":\"source\"},{\"out\":42,\"in\":17,\"kind\":\"source\"},{\"out\":43,\"in\":18,\"kind\":\"source\"},{\"out\":44,\"in\":19,\"kind\":\"exit\"},{\"out\":45,\"in\":19,\"kind\":\"exit\"},{\"out\":46,\"in\":19,\"kind\":\"exit\"},{\"out\":47,\"in\":19,\"kind\":\"exit\"},{\"out\":48,\"in\":19,\"kind\":\"exit\"},{\"out\":49,\"in\":19,\"kind\":\"exit\"},{\"out\":50,\"in\":19,\"kind\":\"exit\"},{\"out\":51,\"in\":19,\"kind\":\"exit\"},{\"out\":52,\"in\":19,\"kind\":\"exit\"},{\"out\":53,\"in\":19,\"kind\":\"exit\"},{\"out\":54,\"in\":19,\"kind\":\"exit\"},{\"out\":55,\"in\":19,\"kind\":\"exit\"},{\"out\":56,\"in\":19,\"kind\":\"exit\"},{\"out\":57,\"in\":19,\"kind\":\"exit\"},{\"out\":58,\"in\":19,\"kind\":\"exit\"},{\"out\":59,\"in\":19,\"kind\":\"exit\"},{\"out\":60,\"in\":19,\"kind\":\"exit\"},{\"out\":61,\"in\":19,\"kind\":\"exit\"},{\"out\":62,\"in\":19,\"kind\":\"source\"}]}\n",
+  "otlp": {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "unknown_service:cobol"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "cobotel"
+            },
+            "spans": [
+              {
+                "traceId": "0e6e3587799a2272fdef19d0b6329286",
+                "spanId": "b009434006abc157",
+                "name": "SORTER",
+                "kind": 1,
+                "flags": 1,
+                "status": {
+                  "code": 0
+                },
+                "startTimeUnixNano": "1798722703097414955",
+                "endTimeUnixNano": "1798722703097444675"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

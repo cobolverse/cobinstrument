@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "project": "cobinstrument",
+  "producer": "9d51f16a86758ada31adf9dfe1635e20c9a6e745",
+  "synthetic": true,
+  "sdk": "e7895b751b99b1f21bb758a1572882bdb6631e7b",
+  "assets": [
+    {
+      "path": "data/sorter.json",
+      "bytes": 7833,
+      "sha256": "d6d64f75a28a8bd2e434d07097f0901fcb794e6766c339dfea6ca30f1369d475"
+    },
+    {
+      "path": "data/postage.json",
+      "bytes": 6348,
+      "sha256": "85f9afba6e7bbadfcc259d600a6588f9e6f21dd4985066f9b48a5350b40ab10e"
+    },
+    {
+      "path": "data/dispatch.json",
+      "bytes": 1302,
+      "sha256": "9b03dae919365a27e23c863b49b271137942ea0d46354f4aa17e6b3606ba6d63"
+    }
+  ]
+}
