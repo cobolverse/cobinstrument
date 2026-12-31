@@ -1,6 +1,6 @@
 # Program instrumentation acceptance cases
 
-All rows are proposed. Use the pinned inputs in DESIGN.md. Compile both
+The integration suite exercises these contracts. Use the pinned inputs in DESIGN.md. Compile both
 variants with GnuCOBOL 3.2 and identical optimization, warnings as errors
 and explicit format. Link only the transformed variant with the SDK.
 Use fresh private directories and controlled environments. Compare stdout

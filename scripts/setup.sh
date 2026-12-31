@@ -26,6 +26,10 @@ need cobc gnucobol3
 need python3 python3
 need make make
 need git git
+need cargo cargo
+need rustc rustc
+need node nodejs
+need curl-config libcurl4-openssl-dev
 need shellcheck shellcheck
 for mod in yaml jsonschema; do
   if python3 -c "import $mod" 2>/dev/null; then
@@ -50,6 +54,8 @@ if [ ${#missing[@]} -eq 0 ]; then
   if [ -d .git ] && command -v pre-commit >/dev/null; then
     pre-commit install --install-hooks >/dev/null && echo "  ok       pre-commit hooks installed"
   fi
+  cargo fetch --manifest-path adapters/front/Cargo.toml --locked || exit 1
+  scripts/sdk.sh || exit 1
   echo "setup: ok. Next: make validate"
   exit 0
 fi

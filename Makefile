@@ -45,8 +45,8 @@ $(BIN): $(APP_SRC) $(LIB_SRC) $(COPYBOOK) $(FRONT) build/os.o
 test: ## every test suite: unit, property, golden
 	@scripts/test.sh
 
-test-fast: ## the same suites with fewer property cases (mutation runs this)
-	@PROP_CASES=$${PROP_CASES:-1000} scripts/test.sh
+test-fast: unit ## pure planner suites for each isolated mutation
+	@scripts/test.sh planner
 
 unit property golden: ## one suite
 	@scripts/test.sh $@
@@ -63,9 +63,9 @@ format-check: ## fail if make format would change anything
 check-project: ## project.yaml matches its schema and the tree
 	@$(PYTHON) tools/project.py
 
-check-architecture: ## the COPY/CALL graph obeys project.yaml
+check-architecture: build ## the COPY/CALL graph obeys project.yaml
 	@mkdir -p build
-	@$(PYTHON) tools/check_architecture.py --json build/architecture.json
+	@$(PYTHON) tools/check_architecture.py --binary $(BIN) --json build/architecture.json
 
 check-specs: ## every spec test case has a test
 	@$(PYTHON) tools/check_specs.py
@@ -108,3 +108,16 @@ update-cutlass: ## re-vendor cutlass at its newest commit
 
 clean: ## remove build output
 	rm -rf build
+
+.PHONY: fault-tests
+fault-tests: build
+	@mkdir -p build/bin
+	$(CC) -Wall -Werror -O2 -c tests/integration/stub.c -o build/bin/stub.o
+	$(CC) -Wall -Werror -O2 -c tests/integration/faults.c -o build/bin/faults.o
+	$(COBC) -x $(COBFLAGS) $(STATIC) -debug -I src/copy -o build/bin/faults \
+		$(APP_SRC) $(LIB_SRC) build/os.o build/bin/faults.o $(FRONT) -ldl -lpthread -lm \
+		-Q '-Wl,--wrap=ci_events,--wrap=close'
+
+.PHONY: sdk
+sdk: ## fetch and build the pinned output SDK for differential tests
+	@scripts/sdk.sh

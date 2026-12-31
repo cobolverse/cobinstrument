@@ -45,11 +45,13 @@ class Source:
 
     def copies(self) -> list[tuple[int, str]]:
         return [(ln.number, m.group(1).upper())
-                for ln in self.lines for m in _COPY.finditer(ln.text)]
+                for ln in self.lines for m in _COPY.finditer(ln.text)
+                if ln.code[m.start():m.start()+4].upper() == "COPY"]
 
     def calls(self) -> list[tuple[int, str]]:
         return [(ln.number, m.group(2).upper())
-                for ln in self.lines for m in _CALL.finditer(ln.text)]
+                for ln in self.lines for m in _CALL.finditer(ln.text)
+                if ln.code[m.start():m.start()+4].upper() == "CALL"]
 
     def program_ids(self) -> list[str]:
         return [m.group(1).upper() for m in _PROGRAM_ID.finditer(self.text)]

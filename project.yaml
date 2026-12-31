@@ -26,6 +26,7 @@ project:
 toolchain:
   rust: "1.100.1"
   cobfront: a00c5be3c95c392696cd5bad070a9ee772aa3580
+  cobotel: e7895b751b99b1f21bb758a1572882bdb6631e7b
   cobol-bench: 67924653088d40e861da1bbb5e9fdc94827ad4a1d1f7fe6b0051060021c437ba
   cobc: ">=3.2 <4"      # GnuCOBOL 3.2 (Ubuntu 26.04: apt install gnucobol3); not gnucobol4
   python: ">=3.10"      # the checks in tools/; PyYAML, jsonschema

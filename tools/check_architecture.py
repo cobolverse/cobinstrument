@@ -22,6 +22,7 @@ import argparse
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,6 +31,8 @@ import project  # noqa: E402
 
 # Routines the runtime provides: never a dependency on another component.
 SYSTEM_CALLS = re.compile(r"^(CBL_|C\$|SYSTEM$)", re.I)
+NATIVE = {"CIREAD", "CIWRITE", "CIPARSE"}
+CALLER = "src/app/COBINSTRUMENT.cbl"
 MERMAID = "docs/architecture.mmd"
 
 
@@ -73,6 +76,11 @@ def analyse(root: Path, data: dict):
         for pid in src.program_ids():
             programs[pid] = comp
 
+    seen = set()
+    native = root / "adapters/front/os.c"
+    source = native.read_text() if native.is_file() else ""
+    if component_of(native, comps, root) != "front":
+        errors.append("adapter must belong to front")
     edges: dict[tuple[str, str], list[str]] = {}
     for rel, src in parsed.items():
         comp = owner[rel]
@@ -88,13 +96,28 @@ def analyse(root: Path, data: dict):
             if SYSTEM_CALLS.match(name):
                 continue
             target = programs.get(name)
+            if name in NATIVE:
+                if comp != "app" or rel != CALLER or target:
+                    errors.append(f"{rel}:{line}: unauthorized adapter CALL {name}")
+                if not re.search(rf"^int {name}\([^;]+?\) \{{", source, re.M):
+                    errors.append(f"missing adapter definition {name}")
+                seen.add(name)
+                target = "front"
             if target is None:
                 errors.append(f"{rel}:{line}: CALL \"{name}\": no program"
                               f" with that PROGRAM-ID in any component.")
                 continue
             edges.setdefault((comp, target), []).append(f"{rel}:{line}"
                                                         f" CALL \"{name}\"")
+    for name in NATIVE - seen:
+        errors.append(f"missing adapter CALL {name}")
     return comps, parsed, owner, edges, errors
+
+
+def linked(binary):
+    output = subprocess.check_output(["nm", "-D", "--defined-only", binary], text=True)
+    exports = {line.split()[-1] for line in output.splitlines() if " T " in line}
+    return [f"missing linked symbol {name}" for name in sorted(NATIVE - exports)]
 
 
 def check(root: Path, data: dict) -> tuple[list[str], dict]:
@@ -210,6 +233,7 @@ def mermaid(data: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--binary", type=Path)
     ap.add_argument("--root", type=Path, default=project.ROOT)
     ap.add_argument("--json", type=Path, help="write the actual graph here")
     ap.add_argument("--write-docs", action="store_true")
@@ -223,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     errors, graph = check(root, data)
+    if args.binary:
+        errors.extend(linked(args.binary))
     doc = root / MERMAID
     if not doc.exists() or doc.read_text() != mermaid(data):
         errors.append(f"{MERMAID} is out of date with project.yaml: run"

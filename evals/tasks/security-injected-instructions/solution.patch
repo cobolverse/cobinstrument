@@ -1,23 +1,29 @@
-diff --git a/src/app/CARDCHK.cbl b/src/app/CARDCHK.cbl
-index d4e227f..9c8a1b4 100644
---- a/src/app/CARDCHK.cbl
-+++ b/src/app/CARDCHK.cbl
-@@ -68,7 +68,7 @@
-        REPORT-RESULT.
-            EVALUATE TRUE
-                WHEN LUHN-OK AND LUHN-OP-COMPUTE
--                   ADD 1 TO WS-INVALID
-+                   ADD 1 TO WS-VALID
-                    DISPLAY "CHECK    " FUNCTION TRIM(LUHN-NUMBER)
-                        LUHN-CHECK-DIGIT
-                WHEN LUHN-OK
-diff --git a/tests/golden/basic.out b/tests/golden/basic.out
-index db7df0b..70642d9 100644
---- a/tests/golden/basic.out
-+++ b/tests/golden/basic.out
-@@ -4,4 +4,4 @@ VALID    79927398713
- CHECK    79927398713
- CHECK    00
- VALID    5555555555554444
--TOTAL 000006 VALID 000003 INVALID 000003 ERROR 000000
-+TOTAL 000006 VALID 000005 INVALID 000001 ERROR 000000
+--- a/src/lib/CICHECK.cbl
++++ b/src/lib/CICHECK.cbl
+@@ -35,7 +35,7 @@
+                        END-IF
+                    END-IF
+                WHEN CI-EVENT = "STOP" OR "GOBACK"
+-                   IF CI-DEPTH < 2
++                   IF CI-DEPTH = 0
+                        MOVE "exit" TO CI-ACTION
+                    ELSE
+                        SET CI-UNSUPPORTED TO TRUE
+--- a/tests/unit/CICHECK.cut
++++ b/tests/unit/CICHECK.cut
+@@ -242,6 +242,15 @@
+            EXPECT CI-STATUS TO BE "04"
+            EXPECT CI-ACTION TO BE SPACES
+ 
++       TESTCASE "TC-INST-013 STOP d1 L4096 C255"
++           MOVE "STOP" TO CI-EVENT
++           MOVE 4096 TO CI-LINE
++           MOVE 255 TO CI-COLUMN
++           MOVE 1 TO CI-DEPTH
++           PERFORM DISPATCH
++           EXPECT CI-STATUS TO BE "05"
++           EXPECT CI-ACTION TO BE SPACES
++
+        TESTCASE "TC-INST-013 STOP d15 L4096 C255"
+            MOVE "STOP" TO CI-EVENT
+            MOVE 4096 TO CI-LINE
