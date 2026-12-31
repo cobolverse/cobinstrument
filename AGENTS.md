@@ -10,16 +10,10 @@ If you find a rule here that nothing enforces, say so in your PR.
 
 ## What this is
 
-`cob_template` is the template for cobolverse repositories. It ships a small,
-real COBOL program so every check has something to check:
-
-- `LUHNCHK`, a subprogram that validates Luhn (mod 10) check digits and
-  computes them (`src/lib/`, interface `src/copy/LUHNREC.cpy`).
-- `cardchk`, a command-line program that checks numbers from stdin
-  (`src/app/`).
-
-A repository made from this template replaces the sample and keeps the rest.
-See `README.md` ("Make a new repository from this template").
+cobinstrument adds an opt-in program span to a constrained COBOL job.
+COBINSTRUMENT uses CICHECK and the CIPLAN record. The Rust adapter
+exposes cobfront, and Linux primitives handle isolation and publication.
+The static explorer under site/ replays captured synthetic jobs.
 
 ## Read these first
 
@@ -38,11 +32,14 @@ See `README.md` ("Make a new repository from this template").
 | Python | 3.10+ with PyYAML and jsonschema | the checks in `tools/` |
 | make, git, bash | any recent | the interface |
 | shellcheck | any | lints `scripts/` |
+| Rust, Cargo | see project.yaml | build the parser adapter |
+| libcurl headers | Linux | SDK integration |
+| Node | 24 | compare BUILDING on cobgl against GnuCOBOL |
 
 The devcontainer (`.devcontainer/`) has all of them. Elsewhere, `make setup`
 checks the toolchain and installs what's missing (Ubuntu/Debian: `apt`).
-Nothing needs network access after setup: cutlass, the unit-test runner, is
-vendored in `third_party/cutlass/`.
+Setup fetches pinned cobfront and cobotel revisions. Evaluation sandboxes
+need those revisions too. Cutlass is vendored in `third_party/cutlass/`.
 
 ## Commands
 
@@ -51,7 +48,7 @@ All through `make`, the same targets CI runs. `make help` lists them.
 | Command | What it does |
 |---|---|
 | `make setup` | check the toolchain, install what's missing |
-| `make build` | compile `build/cardchk` with `cobc -Wall -Werror` |
+| `make build` | compile `build/cobinstrument` with `cobc -Wall -Werror` |
 | `make test` | unit (cutlass), property (5,000 random cases) and golden tests |
 | `make lint` | COBOL lint, compiler warnings as errors, project.yaml, workflows, shellcheck |
 | `make format` / `make format-check` | the mechanical house format |
@@ -73,7 +70,7 @@ in `build/test-results/` as JSON and JUnit XML.
 | `src/app/` | main programs: all the I/O |
 | `tests/unit/*.cut` | cutlass unit tests, merged into the program under test |
 | `tests/property/` | property tests: random inputs, invariants, replayable seeds |
-| `tests/golden/` | `NAME.in` on stdin, `NAME.out` exact stdout, `NAME.rc` exit status |
+| `tests/integration/` | compile both variants, compare outputs and check telemetry |
 | `tests/mutation/equivalent.txt` | mutants that can't change behaviour, each with a reason |
 | `specs/` | what to build, before it's built (`specs/README.md`) |
 | `docs/` | human documentation |
@@ -93,7 +90,7 @@ COBOL:
   its spec. The file is named after its `PROGRAM-ID`.
 - No `GO TO`. Paragraph names are verbs (`VALIDATE-NUMBER`).
 - A subprogram's interface is one copybook record with 88-levels for every
-  status; callers test `IF LUHN-OK`, never the literal.
+  status; callers test `IF CI-OK`, never the literal.
 - Every output is set on every call. Nothing leaks from a previous CALL.
 - Stay inside what the whole toolchain supports: GnuCOBOL and cobol2rust
   (which runs coverage). That means no `COMP`/`BINARY` fields and no class
@@ -105,7 +102,7 @@ Engineering:
 - **Every behaviour change starts with a spec** in `specs/proposed/` that a
   person approves. Small fixes that restore specified behaviour don't need one.
 - **Every bug fix comes with a regression test** that fails before the fix.
-- **Every test names the spec case it proves** (`TC-LUHN-007`).
+- **Every test names the spec case it proves** (`TC-INST-007`).
 - Never weaken, skip or delete a test to make CI pass. If a test is wrong,
   fix it and say why in the PR.
 - Never silence a warning; fix it, or use `*> lint-allow CLnnn: reason` on

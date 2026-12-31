@@ -25,9 +25,41 @@ module.exports=async({page,gpu,width,assert})=>{
   await page.selectOption('#sample','0')
   if(gpu){
     const initial=await page.locator('#pin').boundingBox()
+    const view=page.locator('#building')
+    const bounds=await view.boundingBox()
+    const center={x:initial.x+initial.width/2-bounds.x,
+                  y:initial.y+initial.height*1.5-bounds.y}
+    const rgb=async()=>page.evaluate(async encoded=>{
+      const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob())
+      const canvas=document.createElement('canvas')
+      canvas.width=bitmap.width;canvas.height=bitmap.height
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(bitmap,0,0)
+      return [[2,2],[12,12],[.5*canvas.width,.5*canvas.height]].map(([x,y])=>
+        Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3))
+    },(await view.screenshot()).toString('base64'))
+    const swatches=await rgb()
+    // Captured in-tree comparison points from the fixed SwiftShader
+    // layout on Windows Chrome. Other platforms may use different fonts.
+    const references={
+      1440:{center:[348.77,149.47],rgb:[45,60,114,44,59,114,25,40,90]},
+      390:{center:[133.77,125.14],rgb:[43,59,113,42,58,112,61,92,138]},
+    }
+    const ref=references[width]
+    if(process.platform==='win32'){
+      assert(Math.abs(center.x-ref.center[0])<=1&&Math.abs(center.y-ref.center[1])<=1)
+      assert(swatches.flat().every((v,i)=>Math.abs(v-ref.rgb[i])<=4))
+    }
+    await page.click('#step')
+    await view.click({position:center})
+    assert.match(await text('#focus'),/10–17/)
+    await page.evaluate(()=>window.scrollTo(0,0))
     await page.click('#right');await page.click('#reset')
     const reset=await page.locator('#pin').boundingBox()
-    assert(Math.abs(initial.x-reset.x)<=1&&Math.abs(initial.y-reset.y)<=1)
+    const again=await view.boundingBox()
+    assert(Math.abs(initial.x-bounds.x-reset.x+again.x)<=1&&Math.abs(initial.y-bounds.y-reset.y+again.y)<=1)
+    const now=await rgb()
+    assert(now.flat().every((c,k)=>Math.abs(c-swatches.flat()[k])<=4))
     await page.evaluate(()=>document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
   }
   await page.locator('#fallback').waitFor({state:'visible'})

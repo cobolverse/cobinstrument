@@ -18,7 +18,7 @@ async function check(width, gpu) {
   const browser = await chromium.launch({channel:'chrome',args:gpu?
     ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:['--disable-webgl']})
   try {
-    const page = await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'})
+    const page = await browser.newPage({viewport:{width,height:width===390?844:900},reducedMotion:'reduce'})
     const errors = []
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',e=>{if(e.type()==='error') console.error(e.text().slice(0,400))})

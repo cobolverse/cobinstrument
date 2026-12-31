@@ -1,18 +1,22 @@
 # Changelog
 
-All notable changes to this project are documented here. The format is
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 ## [Unreleased]
 
-### Fixed
+### Breaking changes for 1.0.0
 
-- Keep full validation from recursively invoking evaluations inside the isolated grading checkout.
+- Retire the cardchk CLI and LUHNCHK CALL inherited from the template.
+- Introduce the experimental cobinstrument CLI, version 1 line map and
+  static source explorer. The first release targets program spans on a
+  restricted GnuCOBOL subset.
 
 ### Added
 
-- Created from cobolverse/cob_template.
-- Proposed [program-instrumentation](specs/proposed/program-instrumentation/SPEC.md) for human review.
+- An isolated cobfront adapter, COBOL planning and code generation, private
+  two-file publication and a pinned cobotel integration.
+- Differential tests for ARITH, PACKED, free-format code and SDK failures.
+- A cob3d cutaway, COBOL-driven step controls and measured synthetic fixtures.
 
-- Proposed a static [interactive site](specs/proposed/interactive-pages/SPEC.md) for review.
+### Fixed
+
+- Keep full validation from recursively invoking evaluations inside the
+  isolated grading checkout.

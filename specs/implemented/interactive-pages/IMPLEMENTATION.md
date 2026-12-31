@@ -22,6 +22,9 @@ Chrome with SwiftShader passed desktop and phone-width checks (1440 and
 390 CSS pixels), plus the no-WebGL mode at 390. The scenario checks Step,
 Reset, reduced motion, loop expansion, changing samples, line selection,
 context loss, a corrupt fixture and Retry. These are emulated viewports.
-A physical touch device, screen reader and reviewed GPU pixel reference
-remain unverified. The projection check measures the reset position of the
-same pin. No cross-browser or independent pixel-equivalence claim is made.
+The regression test compares captured SwiftShader samples at three points,
+including the center, and the first projected pin at 1440x900 and 390x844
+on Windows. It clicks the projected point and verifies the CPU pick and
+repeatability after rotation and reset. A physical touch device, a screen
+reader, human approval of the reference pixels and cross-browser rendering
+remain unverified.

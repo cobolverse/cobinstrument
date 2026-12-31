@@ -17,15 +17,16 @@ make validate     # should pass on a fresh clone
 Ubuntu 26.04 is the reference (its `gnucobol3` is GnuCOBOL 3.2; ADR-008).
 Older releases ship 3.1, which `make setup` refuses.
 
-macOS: `brew install gnucobol python make shellcheck`, then
-`pip install pyyaml jsonschema`. [mise](https://mise.jdx.dev) users can run
-`mise install` for Python, pre-commit and gitleaks (`.mise.toml`); GnuCOBOL
-still comes from the system package manager.
+Use Linux or WSL for the worker isolation and publication primitives.
+Install Rust and Cargo, libcurl development headers and Node 24.
+The default SDK checkout is build/sdk. Set COBOTEL_ROOT to an absolute
+path at the exact pinned revision to reuse a local checkout in evaluations.
+Set COBCOV to the absolute path of cobcov.py for coverage in those sandboxes.
 
 ## The loop
 
 ```sh
-make build                    # build/cardchk
+make build                    # build/cobinstrument
 make unit                     # fast: the cutlass suites
 make test                     # all suites
 make validate                 # before every push
@@ -38,7 +39,8 @@ pre-commit install            # optional: format and lint on every commit
 ## Running the program
 
 ```sh
-printf '4539148803436467\n+ 7992739871\n' | build/cardchk
+build/cobinstrument --instrument=program --format=free \
+  --source examples/postage.cbl --output build/postage.cbl
 ```
 
 ## Debugging
