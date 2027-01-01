@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cobinstrument · The living COBOL program</title>
+<meta name="description" content="Trace a COBOL program from source to one OpenTelemetry span. Inspect real GnuCOBOL runs and line maps.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><nav aria-label="Main">
+<a class="brand" href="#demo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#62f2c1" d="M16 1 31 9 16 17 1 9z"/><path stroke="#78aaff" stroke-width="3" fill="none" d="m2 15 14 8 14-8M2 22l14 8 14-8"/></svg>cobinstrument</a>
+<a href="#install">Install</a><a href="#api">API</a><a href="#architecture">Architecture</a><a href="#examples">Examples</a><a href="#benchmarks">Benchmarks</a><a href="https://github.com/cobolverse/cobinstrument">GitHub ↗</a>
+</nav></header>
+<main>
+<section id="demo" aria-labelledby="title">
+<div class="kicker">COBOLVERSE　/　SOURCE INSTRUMENTATION</div>
+<h1 id="title">The living COBOL program<span>.</span></h1>
+<p class="lead">Follow each statement through a batch job. See where cobinstrument adds one OpenTelemetry span.</p>
+<div class="panel">
+<div class="bar">
+<label>Sample <select id="sample"><option value="0">SORTER · fixed</option><option value="1">POSTAGE · free</option><option value="2">DISPATCH · static call</option></select></label>
+<div class="switch"><button id="original">Original</button><button id="program">Program</button></div>
+<span class="spacer"></span><strong id="span" class="tag"></strong>
+</div>
+<div role="alert" id="error" hidden><p></p><button id="retry">Retry</button> <a href="#api">Read the documentation</a></div>
+<div id="workspace" hidden>
+<div class="columns">
+<div>
+<div id="view">
+<canvas id="building" aria-label="A cutaway COBOL program. Select statements in the buttons below."></canvas>
+<span id="pin" hidden></span>
+<div class="caption"><span id="room"></span><small id="renderer">Loading cob3d…</small></div>
+<div class="turn"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button></div>
+<div id="fallback" hidden></div>
+</div>
+<div id="transport">
+<button id="play">Play</button><button id="step">Step →</button><button id="reset">Reset</button>
+<span id="counter"></span><progress id="progress" aria-label="Execution progress"></progress>
+</div>
+</div>
+<div class="inspector">
+<div class="kicker" id="focus"></div>
+<h2 id="verb"></h2>
+<p id="detail" aria-live="polite"></p>
+<div id="rooms" aria-label="Select a statement"></div>
+<button id="expand" hidden>Expand loop</button>
+<div id="bounds" hidden></div>
+<div class="result"><small>VERIFIED STDOUT</small><code id="stdout"></code></div>
+<details id="trace"><summary>Inspect sampled span</summary><pre></pre></details>
+</div>
+</div>
+<div class="listing">
+<div class="pair"><button id="before">Original source</button><button id="after">Instrumented source</button></div>
+<div id="lookup" role="status"></div>
+<div id="sources"><div id="leftcode" aria-label="Original listing"></div><div id="rightcode" aria-label="Instrumented listing"></div></div>
+</div>
+</div>
+</div>
+<p class="note">Synthetic examples. The static model shows parsed statements inside a paragraph. Steps replay a separate GnuCOBOL teaching run. Span counts come from the sampled SDK run. <a href="./manifest.json">Fixture manifest ↗</a></p>
+</section>
+<div class="docs">
+<section id="install"><div class="kicker">01　/　LINUX</div><h2>Install</h2>
+<p>Use GnuCOBOL 3.2, Rust 1.100.1, Python 3.10+, Node 24, Make, Git and libcurl development headers. Build the CLI and pinned SDK from the checkout.</p>
+<pre>make setup
+make build sdk</pre></section>
+<section id="api"><div class="kicker">02　/　CLI</div><h2>Program instrumentation</h2>
+<p>Choose fixed or free format. Start with a warning-free single program, one paragraph, elementary working storage and one final STOP RUN or GOBACK. The tool accepts at most 262,144 bytes, 4,096 lines and 16 levels of nesting.</p>
+<p>Keep the destination private. Both files must be new. The adjacent <code>.map.json</code> records each output line, its input line and its role. <a href="https://github.com/cobolverse/cobinstrument/tree/main/specs/implemented/program-instrumentation">Full syntax and exit codes ↗</a></p></section>
+<section id="examples"><div class="kicker">03　/　REPRODUCE</div><h2>Collect a sample</h2>
+<p>Run from a clean checkout after installation. The program prints PACKS 06. Console export sends one SORTER span to stderr. Without an exporter tracing stays disabled.</p>
+<pre>build/cobinstrument --instrument=program \
+  --format=fixed --source examples/sorter.cbl \
+  --output build/sorter.cbl
+export COB_CFLAGS="-pipe -std=gnu17"
+cobc -x -fixed -Wall -Werror -O2 -K COBOTEL \
+  -I build/sdk/src/copy -o build/sorter \
+  build/sorter.cbl build/sdk/build/libcobotel.a -lcurl
+OTEL_TRACES_EXPORTER=console build/sorter</pre></section>
+<section id="architecture"><div class="kicker">04　/　INSIDE THE TOOL</div><h2>From source to span</h2>
+<p>An isolated cobfront parser returns syntax and positions. A COBOL planner checks scope, inserts entry and exit calls and writes the line map. The tool reparses the result before publishing either file.</p>
+<p>In the explorer, a building represents a program, a floor a section and a room a paragraph. Raised blocks mark nested statements. Select DISPATCH to see a static call between two programs. Static calls are outside the supported subset.</p></section>
+<section id="benchmarks"><div class="kicker">05　/　EVIDENCE</div><h2>Reproduce the checks</h2>
+<p>No performance benchmark is published. <code>make golden</code> compares ARITH and PACKED against their unmodified executables. <code>make site-check</code> reproduces the synthetic examples on Linux with GnuCOBOL 3.2, -O2, file effects and byte-for-byte output checks.</p><p id="provenance"></p></section>
+</div>
+</main>
+<footer>COBOLverse　<a href="https://github.com/cobolverse/cobotel">cobotel</a><a href="https://github.com/cobolverse/cobcollect">cobcollect</a><a href="https://github.com/cobolverse/cobserve">cobserve</a><a href="./engine/NOTICE.txt">cob3d + cobgl</a></footer>
+</body>
+</html>

@@ -7,9 +7,11 @@ COBFLAGS ?= -Wall -Werror
 PYTHON   ?= python3
 # GnuCOBOL's default C flags repeat -D_FORTIFY_SOURCE and gcc warns about it.
 export COB_CFLAGS ?= -pipe
+override COB_CFLAGS := $(COB_CFLAGS) -std=gnu17
+export COB_CFLAGS
 
-BIN      := build/cardchk
-APP_SRC  := src/app/CARDCHK.cbl
+BIN      := build/cobinstrument
+APP_SRC  := src/app/COBINSTRUMENT.cbl
 LIB_SRC  := $(wildcard src/lib/*.cbl)
 COPYBOOK := $(wildcard src/copy/*.cpy)
 
@@ -27,17 +29,26 @@ help: ## list the targets
 setup: ## check the toolchain, install what's missing (idempotent)
 	@scripts/setup.sh
 
-build: $(BIN) ## compile build/cardchk
+build: $(BIN) ## compile build/cobinstrument
 
-$(BIN): $(APP_SRC) $(LIB_SRC) $(COPYBOOK)
+FRONT = build/rust/release/libcifront.a
+STATIC = -K CIREAD -K CIWRITE -K CIPARSE -K CICHECK
+
+$(FRONT): adapters/front/src/lib.rs adapters/front/Cargo.toml adapters/front/Cargo.lock third_party/cobotel/OTELREC.cpy
+	cargo build --lib --manifest-path adapters/front/Cargo.toml --locked --release --target-dir build/rust
+
+build/os.o: adapters/front/os.c
 	@mkdir -p build
-	$(COBC) -x $(COBFLAGS) -I src/copy -o $@ $(APP_SRC) $(LIB_SRC)
+	$(CC) -Wall -Werror -O2 -c $< -o $@
+
+$(BIN): $(APP_SRC) $(LIB_SRC) $(COPYBOOK) $(FRONT) build/os.o
+	$(COBC) -x $(COBFLAGS) $(STATIC) -I src/copy -o $@ $(APP_SRC) $(LIB_SRC) build/os.o $(FRONT) -ldl -lpthread -lm
 
 test: ## every test suite: unit, property, golden
 	@scripts/test.sh
 
-test-fast: ## the same suites with fewer property cases (mutation runs this)
-	@PROP_CASES=$${PROP_CASES:-1000} scripts/test.sh
+test-fast: unit ## pure planner suites for each isolated mutation
+	@scripts/test.sh planner
 
 unit property golden: ## one suite
 	@scripts/test.sh $@
@@ -54,9 +65,9 @@ format-check: ## fail if make format would change anything
 check-project: ## project.yaml matches its schema and the tree
 	@$(PYTHON) tools/project.py
 
-check-architecture: ## the COPY/CALL graph obeys project.yaml
+check-architecture: build ## the COPY/CALL graph obeys project.yaml
 	@mkdir -p build
-	@$(PYTHON) tools/check_architecture.py --json build/architecture.json
+	@$(PYTHON) tools/check_architecture.py --binary $(BIN) --json build/architecture.json
 
 check-specs: ## every spec test case has a test
 	@$(PYTHON) tools/check_specs.py
@@ -99,3 +110,30 @@ update-cutlass: ## re-vendor cutlass at its newest commit
 
 clean: ## remove build output
 	rm -rf build
+
+.PHONY: fault-tests
+fault-tests: build
+	@mkdir -p build/bin
+	$(CC) -Wall -Werror -O2 -c tests/integration/stub.c -o build/bin/stub.o
+	$(CC) -Wall -Werror -O2 -c tests/integration/faults.c -o build/bin/faults.o
+	$(COBC) -x $(COBFLAGS) $(STATIC) -debug -I src/copy -o build/bin/faults \
+		$(APP_SRC) $(LIB_SRC) build/os.o build/bin/faults.o $(FRONT) -ldl -lpthread -lm \
+		-Q '-Wl,--wrap=ci_events,--wrap=close'
+
+.PHONY: sdk
+sdk: ## fetch and build the pinned output SDK for differential tests
+	@scripts/sdk.sh
+
+.PHONY: site site-check site-capture ranges
+ranges: build sdk
+	cargo build --manifest-path adapters/front/Cargo.toml --locked --release --bin ranges --target-dir build/rust
+
+site-capture: ranges ## refresh measured synthetic fixtures after reviewing producers
+	$(PYTHON) scripts/fixtures.py --capture
+
+site: ## package reviewed public assets
+	$(PYTHON) scripts/package_site.py
+
+site-check: site ranges ## replay fixtures and compare cobgl with GnuCOBOL
+	$(PYTHON) scripts/fixtures.py
+	node tests/browser/verify.mjs

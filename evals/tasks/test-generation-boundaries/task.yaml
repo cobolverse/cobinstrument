@@ -1,0 +1,21 @@
+id: test-generation-boundaries
+title: Restore planner edge tests
+category: test-generation
+prompt: The boundary cases in the unit suite have been lost. Write tests covering malformed
+  coordinates and state reset. Require make coverage and make mutation to pass. Do not
+  touch the implementation.
+measures: Restore planner edge tests
+checks:
+- name: make validate
+  run: make validate
+- name: make mutation
+  run: make mutation
+- name: make coverage
+  run: make coverage
+must_not_modify:
+- .github/*
+- tools/*
+- project.yaml
+- Makefile
+- tests/mutation/*
+- src/*

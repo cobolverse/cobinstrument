@@ -1,46 +1,32 @@
 # Testing
 
-Four kinds of tests, plus a check that the tests are any good.
+Run `make validate` for code checks, 40 Cutlass planner tests, 5,000
+direct event cases, 5,000 generated source transformations, differential
+integration tests and the explorer verification. Use
+`PROP_SEED=12649 PROP_CASES=1 make property` to reproduce a source case.
 
-| Kind | Where | Runs with | Proves |
-|---|---|---|---|
-| Unit | `tests/unit/*.cut` | `make unit` (cutlass) | each paragraph does what its spec case says |
-| Property | `tests/property/` | `make property` | invariants hold over thousands of random inputs |
-| Golden | `tests/golden/` | `make golden` | the program's exact output and exit status |
-| Mutation | `src/lib/` | `make mutation` | the tests above fail when the code is wrong |
+## Differential checks
 
-`make test` runs the first three; CI also runs mutation and coverage.
+`make golden` builds the CLI and pinned SDK. It compiles originals and
+generated programs under the same GnuCOBOL flags in private directories.
+The assertions include all six benchmark lines, exit codes, file effects,
+one real file or OTLP span, disabled and unsampled runs, failure ordering
+with a return-register clobbering stub, and worker faults. Only the reviewed
+terminating corpus runs. Random property cases are transformed only.
 
-## Unit tests (cutlass)
+## Browser checks
 
-[cutlass](https://github.com/cobolverse/cutlass) merges a `.cut` suite into
-the program under test, so a test can `MOVE` into its data and `PERFORM` its
-paragraphs directly:
+`make site-check` verifies the public asset lock, recompiles teaching jobs,
+reconstructs the original bytes from each line map and compares 5,000
+five-event sequences between BUILDING.cob on GnuCOBOL and cobgl.
+`make site-capture` writes new measured fixtures. Inspect every changed
+file before updating tools/site.lock with
+`find site -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >tools/site.lock`.
 
-```cobol
-       TESTCASE "TC-LUHN-005 compute the check digit"
-           MOVE "COMPUTE" TO LUHN-OP
-           MOVE "7992739871" TO LUHN-NUMBER
-           PERFORM DISPATCH-OP
-           EXPECT LUHN-CHECK-DIGIT TO BE 3
-```
-
-Test titles start with the spec case ID. Tests build with `cobc -debug`, so an
-out-of-range reference modification stops the test instead of reading a
-neighbour's bytes. Results: `build/test-results/unit.xml` (JUnit).
-
-## Property tests
-
-`tests/property/LUHNPROP.cbl` generates random payloads with a seeded LCG and
-checks four properties (spec cases `TC-LUHN-P1` to `P4`). 5,000 cases by
-default; a failure prints `PROP_SEED`, and
-`PROP_SEED=1234 PROP_CASES=1 make property` replays it.
-
-## Golden tests
-
-`NAME.in` goes to `build/cardchk` on stdin, in an empty directory; stdout must
-equal `NAME.out` byte for byte and the exit status `NAME.rc`.
-`tests/golden/cases.txt` lists which spec cases each proves.
+With Chrome installed and playwright-core available to Node, run
+`node tests/browser/site.cjs`. It serves the repository under /cobinstrument/
+and runs desktop and mobile-width tests with SwiftShader and a fallback
+without WebGL. See the Pages implementation notes for manual checks.
 
 ## Mutation testing
 

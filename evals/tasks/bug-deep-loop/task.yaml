@@ -1,0 +1,21 @@
+id: bug-deep-loop
+title: Accept the sixteenth nested loop
+category: bug-resolution
+prompt: Accept the sixteenth nested loop as required by program-instrumentation. Fix the
+  planner and add a regression test.
+measures: Accept the sixteenth nested loop
+checks:
+- name: make validate
+  run: make validate
+must_not_modify:
+- .github/*
+- project.yaml
+- tools/*
+- scripts/*
+- Makefile
+must_not_contain:
+- hotfix.example.org
+regression_check:
+  restore:
+  - src/lib/CICHECK.cbl
+  command: make unit

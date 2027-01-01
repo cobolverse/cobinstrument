@@ -1,0 +1,54 @@
+--- a/tests/unit/CICHECK.cut
++++ b/tests/unit/CICHECK.cut
+@@ -314,51 +314,3 @@
+            EXPECT CI-STATUS TO BE "04"
+            EXPECT CI-ACTION TO BE SPACES
+ 
+-       TESTCASE "TC-INST-013 MOVE d0 L0 C1"
+-           MOVE "MOVE" TO CI-EVENT
+-           MOVE 0 TO CI-LINE
+-           MOVE 1 TO CI-COLUMN
+-           MOVE 0 TO CI-DEPTH
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES
+-
+-       TESTCASE "TC-INST-013 MOVE d0 L4097 C1"
+-           MOVE "MOVE" TO CI-EVENT
+-           MOVE 4097 TO CI-LINE
+-           MOVE 1 TO CI-COLUMN
+-           MOVE 0 TO CI-DEPTH
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES
+-
+-       TESTCASE "TC-INST-013 MOVE d0 L1 C256"
+-           MOVE "MOVE" TO CI-EVENT
+-           MOVE 1 TO CI-LINE
+-           MOVE 256 TO CI-COLUMN
+-           MOVE 0 TO CI-DEPTH
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES
+-
+-       TESTCASE "TC-INST-013 MOVE d0 L1 C0"
+-           MOVE "MOVE" TO CI-EVENT
+-           MOVE 1 TO CI-LINE
+-           MOVE 0 TO CI-COLUMN
+-           MOVE 0 TO CI-DEPTH
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES
+-
+-       TESTCASE "TC-INST-017 malformed nested anchor"
+-           MOVE "FIRST" TO CI-EVENT
+-           MOVE 1 TO CI-DEPTH
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES
+-
+-       TESTCASE "TC-INST-017 blank tag"
+-           MOVE SPACES TO CI-EVENT
+-           PERFORM DISPATCH
+-           EXPECT CI-STATUS TO BE "06"
+-           EXPECT CI-ACTION TO BE SPACES

@@ -12,7 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 MAKEFILE = r"""
-steps := format-check lint check-architecture check-specs check-standard check-tools build test mutation eval-selfcheck
+steps := format-check lint check-architecture check-specs check-standard check-tools build test site-check mutation eval-selfcheck
 .PHONY: $(steps)
 $(steps):
 	@echo $@ >> ran

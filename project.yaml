@@ -24,6 +24,10 @@ project:
   repository: https://github.com/cobolverse/cobinstrument
 
 toolchain:
+  rust: "1.100.1"
+  cobfront: a00c5be3c95c392696cd5bad070a9ee772aa3580
+  cobotel: e7895b751b99b1f21bb758a1572882bdb6631e7b
+  cobol-bench: 67924653088d40e861da1bbb5e9fdc94827ad4a1d1f7fe6b0051060021c437ba
   cobc: ">=3.2 <4"      # GnuCOBOL 3.2 (Ubuntu 26.04: apt install gnucobol3); not gnucobol4
   python: ">=3.10"      # the checks in tools/; PyYAML, jsonschema
   cutlass: 8d0cb2ce7bbe70806caad3c05d038e4ed01d2ca82061d25a17e2002f7c6fd21c
@@ -40,6 +44,8 @@ commands:
   mutation: make mutation
   validate: make validate     # everything above; run before every PR
   eval_selfcheck: make eval-selfcheck
+  site: make site
+  site_check: make site-check
 
 architecture:
   components:
@@ -54,16 +60,26 @@ architecture:
       description: Business logic, called with a copybook record. No I/O.
       depends_on: [copybooks]
       forbidden_statements: [DISPLAY, ACCEPT, OPEN, READ, WRITE, "STOP RUN"]
+    - name: front
+      path: adapters/front
+      kind: tool
+      description: Isolated cobfront adapter and Linux file primitives.
+      depends_on: []
     - name: app
       path: src/app
       kind: main
-      description: The command-line program. Reads stdin, writes stdout.
-      depends_on: [lib, copybooks]
+      description: Validate, plan and emit a program span and source map.
+      depends_on: [lib, copybooks, front]
+    - name: pages
+      path: site
+      kind: tool
+      description: Static source explorer with BUILDING and cob3d.
+      depends_on: []
     - name: tests
       path: tests
       kind: test
       description: Unit (cutlass), property and golden tests.
-      depends_on: [lib, app, copybooks]
+      depends_on: [lib, app, copybooks, front, pages]
 
   constraints:
     - rule: no_dependency
@@ -76,26 +92,29 @@ architecture:
       reason: Copybooks are leaves; a COPY inside a COPY hides layout changes.
     - rule: no_cycles
     - rule: no_go_to
-      in: [lib, app]
+      in: [lib, app, pages]
       reason: Structured code only, so paragraphs can be tested alone.
 
   entry_points:
-    - program: CARDCHK
+    - program: COBINSTRUMENT
       component: app
-      binary: build/cardchk
+      binary: build/cobinstrument
 
 # Public interfaces. Changing a stable one is a breaking change: it needs a
 # spec in specs/proposed/, the owners' approval and a major version bump.
 interfaces:
-  - name: LUHNCHK
-    kind: call
-    record: src/copy/LUHNREC.cpy
-    spec: specs/implemented/luhn-check/SPEC.md
-    stability: stable
-  - name: cardchk
+  - name: pages
+    kind: api
+    spec: specs/implemented/interactive-pages/SPEC.md
+    stability: experimental
+  - name: cobinstrument
     kind: cli
-    spec: specs/implemented/cardchk-cli/SPEC.md
-    stability: stable
+    spec: specs/implemented/program-instrumentation/SPEC.md
+    stability: experimental
+  - name: cobinstrument-map
+    kind: file
+    spec: specs/implemented/program-instrumentation/SPEC.md
+    stability: experimental
 
 quality:
   warnings_are_errors: true      # cobc -Wall -Werror
@@ -140,3 +159,5 @@ generated:
     command: make docs
   - path: build/
     command: make build
+  - path: build/pages
+    command: make site

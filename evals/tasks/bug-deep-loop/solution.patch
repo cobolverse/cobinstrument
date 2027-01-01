@@ -1,0 +1,29 @@
+--- a/src/lib/CICHECK.cbl
++++ b/src/lib/CICHECK.cbl
+@@ -21,7 +21,7 @@
+                WHEN CI-DEPTH > 16
+                    SET CI-OVER-LIMIT TO TRUE
+                WHEN CI-EVENT = "IF" OR "PERFORM"
+-                   IF CI-DEPTH + 1 > 15
++                   IF CI-DEPTH + 1 > 16
+                        SET CI-OVER-LIMIT TO TRUE
+                    END-IF
+                WHEN CI-EVENT = "PROCEDURE" OR "FIRST"
+--- a/tests/unit/CICHECK.cut
++++ b/tests/unit/CICHECK.cut
+@@ -179,6 +179,15 @@
+            EXPECT CI-STATUS TO BE "00"
+            EXPECT CI-ACTION TO BE SPACES
+ 
++       TESTCASE "TC-INST-012 IF d15 L4096 C255"
++           MOVE "IF" TO CI-EVENT
++           MOVE 4096 TO CI-LINE
++           MOVE 255 TO CI-COLUMN
++           MOVE 15 TO CI-DEPTH
++           PERFORM DISPATCH
++           EXPECT CI-STATUS TO BE "00"
++           EXPECT CI-ACTION TO BE SPACES
++
+        TESTCASE "TC-INST-012 IF d16 L4096 C255"
+            MOVE "IF" TO CI-EVENT
+            MOVE 4096 TO CI-LINE

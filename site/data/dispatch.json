@@ -1,0 +1,47 @@
+{
+  "name": "dispatch",
+  "format": "fixed",
+  "original": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DISPATCH.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       ROUTING SECTION.\n       HANDOFF.\n           CALL \"DOCK\" END-CALL\n           STOP RUN.\n       END PROGRAM DISPATCH.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DOCK.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       RECEIVING SECTION.\n       CHECK-IN.\n           DISPLAY \"DOCK OPEN\"\n           GOBACK.\n       END PROGRAM DOCK.\n",
+  "stdout": "DOCK OPEN\n",
+  "path": [
+    8,
+    18,
+    19,
+    9
+  ],
+  "ranges": [
+    {
+      "program": "DISPATCH",
+      "kind": "bridge",
+      "start": 8,
+      "end": 8,
+      "offset": 193,
+      "lastToken": 205
+    },
+    {
+      "program": "DISPATCH",
+      "kind": "exit",
+      "start": 9,
+      "end": 9,
+      "offset": 225,
+      "lastToken": 230
+    },
+    {
+      "program": "DOCK",
+      "kind": "statement",
+      "start": 18,
+      "end": 18,
+      "offset": 456,
+      "lastToken": 464
+    },
+    {
+      "program": "DOCK",
+      "kind": "exit",
+      "start": 19,
+      "end": 19,
+      "offset": 487,
+      "lastToken": 487
+    }
+  ],
+  "diagnostic": "CI-05 line=6"
+}

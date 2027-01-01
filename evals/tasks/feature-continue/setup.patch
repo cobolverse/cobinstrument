@@ -1,0 +1,10 @@
+--- a/src/lib/CICHECK.cbl
++++ b/src/lib/CICHECK.cbl
+@@ -42,7 +42,6 @@
+                    END-IF
+                WHEN CI-EVENT = "DISPLAY" OR "MOVE" OR "ADD"
+                WHEN CI-EVENT = "SUBTRACT" OR "COMPUTE"
+-               WHEN CI-EVENT = "CONTINUE"
+                    CONTINUE
+                WHEN OTHER
+                    SET CI-UNSUPPORTED TO TRUE

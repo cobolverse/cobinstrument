@@ -48,50 +48,37 @@ run_unit() {
   record unit "$passed" $((failed + errors)) $((SECONDS - start))
 }
 
+run_planner() {
+  # shellcheck disable=SC2086 # flag lists
+  "$COBC" -x $COBFLAGS $TEST_COBFLAGS -I src/copy -o build/bin/ciprop \
+    tests/property/CIPROP.cbl src/lib/CICHECK.cbl &&
+    python3 tests/property/planner.py
+}
+
 run_property() {
-  local start=$SECONDS
-  # shellcheck disable=SC2086 # COBFLAGS is a list of flags
-  if $COBC -x $COBFLAGS $TEST_COBFLAGS -I src/copy -o build/bin/luhnprop \
-       tests/property/LUHNPROP.cbl src/lib/LUHNCHK.cbl; then
-    if ./build/bin/luhnprop; then
-      record property 1 0 $((SECONDS - start))
-    else
-      record property 0 1 $((SECONDS - start))
-    fi
+  local start=$SECONDS cases=${PROP_CASES:-5000}
+  if run_planner && make --no-print-directory -s build &&
+      python3 tests/property/sources.py; then
+    record property "$((2 * cases))" 0 $((SECONDS - start))
   else
-    echo "property: does not compile"
     record property 0 1 $((SECONDS - start))
   fi
 }
 
-# Each golden test runs in its own empty directory, so a program that
-# writes files can't pass by accident because of a previous run.
 run_golden() {
-  local start=$SECONDS passed=0 failed=0 root=$PWD
-  if ! make --no-print-directory -s build; then
-    record golden 0 1 0
-    return
+  local start=$SECONDS
+  if make --no-print-directory -s fault-tests sdk &&
+      python3 tests/integration/program.py; then
+    record golden 1 0 $((SECONDS - start))
+  else
+    record golden 0 1 $((SECONDS - start))
   fi
-  for input in tests/golden/*.in; do
-    local name want_rc=0 got_rc dir
-    name=$(basename "${input%.in}")
-    [ -f "tests/golden/$name.rc" ] && want_rc=$(cat "tests/golden/$name.rc")
-    dir=$root/build/golden/$name
-    mkdir -p "$dir"
-    (cd "$dir" && "$root/build/cardchk" < "$root/$input" > out.txt 2> err.txt)
-    got_rc=$?
-    if diff -u "tests/golden/$name.out" "$dir/out.txt" > "$dir/diff.txt" \
-        && [ "$got_rc" = "$want_rc" ]; then
-      passed=$((passed + 1))
-      echo "  PASS  golden $name"
-    else
-      failed=$((failed + 1))
-      echo "  FAIL  golden $name (exit $got_rc, want $want_rc)"
-      sed 's/^/        /' "$dir/diff.txt"
-    fi
-  done
-  record golden "$passed" "$failed" $((SECONDS - start))
 }
+
+if [ "$*" = "planner" ]; then
+  run_planner
+  exit $?
+fi
 
 for s in "${suites[@]}"; do
   case $s in

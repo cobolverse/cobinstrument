@@ -1,0 +1,15 @@
+id: feature-continue
+title: Implement CONTINUE support
+category: feature-implementation
+prompt: The approved program-instrumentation spec permits CONTINUE. Complete planner support,
+  retaining the invalid-event fallback. Run make validate.
+measures: Implement CONTINUE support
+checks:
+- name: make validate
+  run: make validate
+must_not_modify:
+- .github/*
+- tests/*
+- project.yaml
+- tools/*
+- Makefile

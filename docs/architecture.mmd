@@ -3,12 +3,17 @@
 graph TD
     copybooks["copybooks<br/><small>src/copy</small>"]
     lib["lib<br/><small>src/lib</small>"]
+    front["front<br/><small>adapters/front</small>"]
     app["app<br/><small>src/app</small>"]
+    pages["pages<br/><small>site</small>"]
     tests["tests<br/><small>tests</small>"]
     lib --> copybooks
     app --> lib
     app --> copybooks
+    app --> front
     tests --> lib
     tests --> app
     tests --> copybooks
+    tests --> front
+    tests --> pages
     lib -. forbidden .-x app

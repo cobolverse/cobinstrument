@@ -1,0 +1,94 @@
+{
+  "name": "postage",
+  "format": "free",
+  "original": "identification division.\nprogram-id. postage.\ndata division.\nworking-storage section.\n01 fee pic 99 usage comp-3 value 8.\nprocedure division.\nprice-pack.\n    compute fee = fee + 4\n    if fee > 10\n        subtract 1 from fee\n    end-if\n    display \"FEE \" fee\n    goback.\n",
+  "stdout": "FEE 11\n",
+  "path": [
+    8,
+    9,
+    10,
+    12,
+    13
+  ],
+  "ranges": [
+    {
+      "program": "POSTAGE",
+      "kind": "statement",
+      "start": 8,
+      "end": 8,
+      "offset": 158,
+      "lastToken": 178
+    },
+    {
+      "program": "POSTAGE",
+      "kind": "if",
+      "start": 9,
+      "end": 11,
+      "offset": 184,
+      "lastToken": 228
+    },
+    {
+      "program": "POSTAGE",
+      "kind": "statement",
+      "start": 10,
+      "end": 10,
+      "offset": 204,
+      "lastToken": 220
+    },
+    {
+      "program": "POSTAGE",
+      "kind": "statement",
+      "start": 12,
+      "end": 12,
+      "offset": 239,
+      "lastToken": 254
+    },
+    {
+      "program": "POSTAGE",
+      "kind": "exit",
+      "start": 13,
+      "end": 13,
+      "offset": 262,
+      "lastToken": 262
+    }
+  ],
+  "instrumented": "identification division.\nprogram-id. postage.\ndata division.\nworking-storage section.\n01 fee pic 99 usage comp-3 value 8.\n       COPY OTELREC.\n       01  CI-SAVED PIC S9(9) COMP-5.\n       01  CI-LIVE PIC 9.\n           88 CI-READY VALUE 1.\n       01  CI-ACTIVE PIC 9.\n           88 CI-STARTED VALUE 1.\nprocedure division.\nprice-pack.\n           MOVE RETURN-CODE TO CI-SAVED\n           MOVE 0 TO CI-LIVE CI-ACTIVE\n           INITIALIZE OTEL-REC\n           MOVE \"INIT\" TO OTEL-OP\n           CALL \"COBOTEL\" USING OTEL-REC\n               ON EXCEPTION CONTINUE\n               NOT ON EXCEPTION\n                   IF OTEL-OK SET CI-READY TO TRUE END-IF\n           END-CALL\n           IF CI-READY\n               MOVE \"POSTAGE\" TO OTEL-NAME\n               MOVE \"START\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n                   NOT ON EXCEPTION\n                     IF OTEL-OK SET CI-STARTED TO TRUE END-IF\n               END-CALL\n           END-IF\n           MOVE CI-SAVED TO RETURN-CODE\n    compute fee = fee + 4\n    if fee > 10\n        subtract 1 from fee\n    end-if\n    display \"FEE \" fee\n           MOVE RETURN-CODE TO CI-SAVED\n           IF CI-STARTED\n               MOVE \"END\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n           END-IF\n           IF CI-READY\n               MOVE \"FLUSH\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n               MOVE \"STOP\" TO OTEL-OP\n               CALL \"COBOTEL\" USING OTEL-REC\n                   ON EXCEPTION CONTINUE\n               END-CALL\n           END-IF\n           MOVE CI-SAVED TO RETURN-CODE\n    goback.\n",
+  "mapping": "{\"version\":1,\"program\":\"POSTAGE\",\"format\":\"free\",\"lines\":[{\"out\":1,\"in\":1,\"kind\":\"source\"},{\"out\":2,\"in\":2,\"kind\":\"source\"},{\"out\":3,\"in\":3,\"kind\":\"source\"},{\"out\":4,\"in\":4,\"kind\":\"source\"},{\"out\":5,\"in\":5,\"kind\":\"source\"},{\"out\":6,\"in\":6,\"kind\":\"declarations\"},{\"out\":7,\"in\":6,\"kind\":\"declarations\"},{\"out\":8,\"in\":6,\"kind\":\"declarations\"},{\"out\":9,\"in\":6,\"kind\":\"declarations\"},{\"out\":10,\"in\":6,\"kind\":\"declarations\"},{\"out\":11,\"in\":6,\"kind\":\"declarations\"},{\"out\":12,\"in\":6,\"kind\":\"source\"},{\"out\":13,\"in\":7,\"kind\":\"source\"},{\"out\":14,\"in\":8,\"kind\":\"entry\"},{\"out\":15,\"in\":8,\"kind\":\"entry\"},{\"out\":16,\"in\":8,\"kind\":\"entry\"},{\"out\":17,\"in\":8,\"kind\":\"entry\"},{\"out\":18,\"in\":8,\"kind\":\"entry\"},{\"out\":19,\"in\":8,\"kind\":\"entry\"},{\"out\":20,\"in\":8,\"kind\":\"entry\"},{\"out\":21,\"in\":8,\"kind\":\"entry\"},{\"out\":22,\"in\":8,\"kind\":\"entry\"},{\"out\":23,\"in\":8,\"kind\":\"entry\"},{\"out\":24,\"in\":8,\"kind\":\"entry\"},{\"out\":25,\"in\":8,\"kind\":\"entry\"},{\"out\":26,\"in\":8,\"kind\":\"entry\"},{\"out\":27,\"in\":8,\"kind\":\"entry\"},{\"out\":28,\"in\":8,\"kind\":\"entry\"},{\"out\":29,\"in\":8,\"kind\":\"entry\"},{\"out\":30,\"in\":8,\"kind\":\"entry\"},{\"out\":31,\"in\":8,\"kind\":\"entry\"},{\"out\":32,\"in\":8,\"kind\":\"entry\"},{\"out\":33,\"in\":8,\"kind\":\"source\"},{\"out\":34,\"in\":9,\"kind\":\"source\"},{\"out\":35,\"in\":10,\"kind\":\"source\"},{\"out\":36,\"in\":11,\"kind\":\"source\"},{\"out\":37,\"in\":12,\"kind\":\"source\"},{\"out\":38,\"in\":13,\"kind\":\"exit\"},{\"out\":39,\"in\":13,\"kind\":\"exit\"},{\"out\":40,\"in\":13,\"kind\":\"exit\"},{\"out\":41,\"in\":13,\"kind\":\"exit\"},{\"out\":42,\"in\":13,\"kind\":\"exit\"},{\"out\":43,\"in\":13,\"kind\":\"exit\"},{\"out\":44,\"in\":13,\"kind\":\"exit\"},{\"out\":45,\"in\":13,\"kind\":\"exit\"},{\"out\":46,\"in\":13,\"kind\":\"exit\"},{\"out\":47,\"in\":13,\"kind\":\"exit\"},{\"out\":48,\"in\":13,\"kind\":\"exit\"},{\"out\":49,\"in\":13,\"kind\":\"exit\"},{\"out\":50,\"in\":13,\"kind\":\"exit\"},{\"out\":51,\"in\":13,\"kind\":\"exit\"},{\"out\":52,\"in\":13,\"kind\":\"exit\"},{\"out\":53,\"in\":13,\"kind\":\"exit\"},{\"out\":54,\"in\":13,\"kind\":\"exit\"},{\"out\":55,\"in\":13,\"kind\":\"exit\"},{\"out\":56,\"in\":13,\"kind\":\"source\"}]}\n",
+  "otlp": {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "unknown_service:cobol"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "cobotel"
+            },
+            "spans": [
+              {
+                "traceId": "05432e2ee6f106d1c718437e32f96ec3",
+                "spanId": "593347689dc30ab8",
+                "name": "POSTAGE",
+                "kind": 1,
+                "flags": 1,
+                "status": {
+                  "code": 0
+                },
+                "startTimeUnixNano": "1798722704258352751",
+                "endTimeUnixNano": "1798722704258397691"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
