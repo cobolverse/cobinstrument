@@ -1,9 +1,9 @@
 ---
 id: statement-spans
 title: Trace inline PERFORM and DISPLAY within one program
-status: proposed
+status: approved
 owner: "@iladin"
-approved_by: ""
+approved_by: "@iladin"
 interfaces: [cobinstrument, cobinstrument-map]
 ---
 
