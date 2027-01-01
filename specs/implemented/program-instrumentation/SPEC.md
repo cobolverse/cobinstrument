@@ -9,6 +9,10 @@ interfaces: [cobinstrument, cobinstrument-map]
 
 # One span for one main program
 
+The approved [statement-spans addendum](../statement-spans/SPEC.md)
+defines extra opt-in modes. This base contract continues to apply to
+`--instrument=program`.
+
 ## Problem
 
 A batch operator wants to measure a COBOL executable without changing its

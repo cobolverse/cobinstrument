@@ -28,6 +28,7 @@ fn comparison(cond: &Cond) -> bool {
 }
 
 struct Events {
+    generated: bool,
     rows: Vec<u8>,
     lines: Vec<usize>,
     locals: HashSet<String>,
@@ -88,7 +89,23 @@ impl Events {
                     ..
                 } if scalar(from) => "MOVE",
                 Stmt::Continue => "CONTINUE",
-                Stmt::If { cond, .. } if comparison(cond) => "IF",
+                Stmt::If { cond, .. } if self.generated || comparison(cond) => "IF",
+                Stmt::Initialize { .. } if self.generated => "INITIALIZE",
+                Stmt::Call {
+                    program: Operand::Literal { lit },
+                    using,
+                    returning: None,
+                    handlers,
+                } if self.generated
+                    && lit.value == "COBOTEL"
+                    && matches!(using.as_slice(), [CallArg {mode:PassMode::Reference,
+                          value:Some(Operand::Ident { ident })}] if ident.name=="OTEL-REC")
+                    && handlers
+                        .iter()
+                        .any(|h| h.kind == HandlerKind::Exception && !h.not) =>
+                {
+                    "CALL"
+                }
                 Stmt::Perform {
                     target: None,
                     kind: PerformKind::Until { cond, .. },
@@ -140,6 +157,7 @@ fn parse(text: &str, free: bool, generated: bool) -> Vec<u8> {
     });
     opts.resolve_names = true;
     let mut ev = Events {
+        generated,
         rows: vec![],
         lines: text.lines().map(str::len).collect(),
         locals: HashSet::new(),
@@ -167,10 +185,13 @@ fn parse(text: &str, free: bool, generated: bool) -> Vec<u8> {
     if generated {
         for p in &parsed.unit.programs {
             ev.put("PROGRAM", p.pos, 0);
-            if p.procedure.is_some() {
-                for s in p.statements() {
-                    if matches!(s.stmt, Stmt::Call { .. }) {
-                        ev.put("CALL", s.pos, 0);
+            if let Some(pd) = &p.procedure {
+                for section in &pd.sections {
+                    for para in &section.paragraphs {
+                        ev.put("PARAGRAPH", para.pos, 0);
+                        for sent in &para.sentences {
+                            ev.stmts(&sent.statements, 0);
+                        }
                     }
                 }
             }

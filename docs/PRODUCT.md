@@ -3,8 +3,8 @@
 An operator can measure a batch program without editing its original
 source. cobinstrument generates private COBOL and a source map. The
 operator reviews and compiles the result with the static cobotel SDK,
-then selects an exporter at runtime. The generated code carries only
-the uppercase program name. The SDK owns sampling and export.
+then selects an exporter at runtime. Optional statement spans add only a static verb and
+original line number to the uppercase program label. The SDK owns sampling and export.
 
 A rejected job has no generated output. The operator gets a diagnostic
 code and line number. Complex control flow, external calls and embedded

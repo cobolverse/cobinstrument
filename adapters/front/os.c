@@ -75,7 +75,7 @@ static int stage(char *path, const char *buf, int n) {
 
 int CIWRITE(char *out, char *src, int n, char *map, int m) {
     char final[PATH_MAX], a[PATH_MAX], b[PATH_MAX];
-    if (strlen(out)+13>=PATH_MAX) return -1;
+    if (strlen(out) + sizeof ".map.json" > sizeof final) return -1;
     snprintf(final,sizeof final,"%s.map.json",out);
     snprintf(a,sizeof a,"%s.XXXXXX",out);
     snprintf(b,sizeof b,"%s.XXXXXX",out);
