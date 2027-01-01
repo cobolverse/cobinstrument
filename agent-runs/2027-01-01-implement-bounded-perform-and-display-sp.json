@@ -1,0 +1,137 @@
+{
+  "schema": "agent-run/1",
+  "agent": {
+    "name": "Codex",
+    "model": "GPT-6",
+    "role": "developer"
+  },
+  "task": {
+    "summary": "Implement bounded PERFORM and DISPLAY spans",
+    "spec": "specs/implemented/statement-spans/SPEC.md"
+  },
+  "started_from": "b79d5da6dd8bba109308e2c40bb1c22e0382cf59",
+  "head_at_report": "cb9b3fc14ea0b2cf21ca71946623f4934a327997",
+  "files_modified": [
+    "CHANGELOG.md",
+    "README.md",
+    "adapters/front/os.c",
+    "adapters/front/src/lib.rs",
+    "docs/ARCHITECTURE.md",
+    "docs/PRODUCT.md",
+    "docs/TESTING.md",
+    "scripts/test.sh",
+    "specs/implemented/program-instrumentation/IMPLEMENTATION.md",
+    "specs/implemented/program-instrumentation/SPEC.md",
+    "specs/implemented/statement-spans/DESIGN.md",
+    "specs/implemented/statement-spans/IMPLEMENTATION.md",
+    "specs/implemented/statement-spans/SPEC.md",
+    "specs/implemented/statement-spans/TEST-CASES.md",
+    "src/app/COBINSTRUMENT.cbl",
+    "tests/integration/faults.c",
+    "tests/integration/program.py",
+    "tests/integration/statement_stub.c",
+    "tests/integration/statements.py",
+    "tests/property/sites.py"
+  ],
+  "commands": [],
+  "commands_source": "none",
+  "checks": {
+    "validate": {
+      "steps": [
+        {
+          "step": "format-check",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "lint",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-architecture",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-specs",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-standard",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-tools",
+          "ok": true,
+          "seconds": 1
+        },
+        {
+          "step": "build",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "test",
+          "ok": true,
+          "seconds": 61
+        },
+        {
+          "step": "site-check",
+          "ok": true,
+          "seconds": 2
+        }
+      ],
+      "ok": true
+    },
+    "tests": {
+      "suites": [
+        {
+          "suite": "unit",
+          "passed": 40,
+          "failed": 0,
+          "seconds": 1
+        },
+        {
+          "suite": "property",
+          "passed": 15000,
+          "failed": 0,
+          "seconds": 33
+        },
+        {
+          "suite": "golden",
+          "passed": 1,
+          "failed": 0,
+          "seconds": 27
+        }
+      ]
+    },
+    "mutation": {
+      "score": 1.0,
+      "min_score": 0.95,
+      "counts": {
+        "killed": 54,
+        "survived": 0,
+        "stillborn": 0,
+        "equivalent": 0
+      }
+    }
+  },
+  "permissions": [],
+  "approvals": [
+    {
+      "by": "@iladin",
+      "for": "statement-spans proposal and recording approval"
+    }
+  ],
+  "limitations": [
+    "Scope limited to approved single-program grammar. Linux procfs required for exact arguments",
+    "31 child START attempts. Retain SDK capacity of 32 or more to avoid dropping the root",
+    "browser demo remains program-only",
+    "coverage and repository mutation score target CICHECK only. Additional compiled runtime mutations cover generated code",
+    "make validate passed, then final argument-zero and maximum destination path fixes passed targeted contract, publication and runtime checks. Hosted CI pending."
+  ],
+  "written_at": "2027-01-01T06:56:38Z"
+}
