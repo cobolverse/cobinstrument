@@ -58,8 +58,9 @@ run_planner() {
 run_property() {
   local start=$SECONDS cases=${PROP_CASES:-5000}
   if run_planner && make --no-print-directory -s build &&
-      python3 tests/property/sources.py; then
-    record property "$((2 * cases))" 0 $((SECONDS - start))
+      python3 tests/property/sources.py &&
+      python3 tests/property/sites.py; then
+    record property "$((3 * cases))" 0 $((SECONDS - start))
   else
     record property 0 1 $((SECONDS - start))
   fi
@@ -68,7 +69,8 @@ run_property() {
 run_golden() {
   local start=$SECONDS
   if make --no-print-directory -s fault-tests sdk &&
-      python3 tests/integration/program.py; then
+      python3 tests/integration/program.py &&
+      python3 tests/integration/statements.py; then
     record golden 1 0 $((SECONDS - start))
   else
     record golden 0 1 $((SECONDS - start))

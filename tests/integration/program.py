@@ -77,6 +77,9 @@ def contracts():
     # TC-INST-008 TC-INST-009
     for args in ([],['--format=free']*6,['--source','','--output','foo','--format=pos','--instrument=sql']):
         invoke(FREE,rc=2,args=args)
+    spoof=sp.run(["x"*4097,"--source","/dev/null","--format=free","--instrument=program",
+                  "--output","ignored"],executable=CLI,capture_output=True,timeout=8)
+    assert spoof.returncode==3 and spoof.stderr==b"CI-03 line=0\n" and not spoof.stdout
     invoke(FREE,rc=3,path='.')
     invoke(FREE,rc=3,path='/dev/null')
     # TC-INST-010 TC-INST-011
@@ -116,6 +119,12 @@ def contracts():
         invoke(prefix+b'\n'+fixed,'fixed',4)
     for indicator in (b'-',b'd',b'D'):
         invoke(b'      '+indicator+b'\n'+fixed,'fixed',5)
+    # TC-INST-013 Each IF requires its own explicit END-IF.
+    nested=FREE.replace(b"move 37",b"IF RETURN-CODE = 0 IF RETURN-CODE = 0 CONTINUE END-IF END-IF.\nmove 37")
+    invoke(nested)
+    invoke(nested.replace(b"END-IF END-IF",b"END-IF"),rc=5)
+    prefix=FREE.replace(b"procedure", b"01 END-IF-VALUE PIC 9.\nprocedure")
+    invoke(prefix.replace(b"move 37",b"IF RETURN-CODE = 0 MOVE 1 TO END-IF-VALUE.\nmove 37"),rc=5)
     # TC-INST-021
     for n in [b'A',b'A'*30,b'A'*31,b'A-']:
         invoke(FREE.replace(b'Hi.',n+b'.'),rc=5 if len(n)>30 or n.endswith(b'-') else 0)
@@ -143,7 +152,27 @@ def publication():
                 assert (now.st_ino,now.st_size,now.st_mtime_ns)==(stat.st_ino,stat.st_size,stat.st_mtime_ns)
             assert src.read_bytes()==FREE
 
-        for fault in ('offset','scope','crash','truncated','timeout'):
+        # TC-INST-008 input and output path padding is significant.
+        padded=tmp/'source '
+        padded.write_bytes(FREE.replace(b'Hi.',b'Padded.'))
+        result=tmp/'result '
+        sp.run([CLI,'--source',padded,'--format=free','--instrument=program',
+                '--output',result],check=True,timeout=8)
+        assert result.is_file() and not out.exists()
+        assert json.loads((tmp/'result .map.json').read_bytes())['program']=='PADDED'
+        # TC-INST-018 Final filename plus .map.json and NUL fits exactly.
+        folder=tmp
+        while len(str(folder)) < 3979:
+            folder=folder/('d'*min(210,3979-len(str(folder))))
+            folder.mkdir()
+        longest=folder/('x'*(4085-len(str(folder))))
+        assert len(str(longest))==4086
+        sp.run([CLI,'--source',src,'--format=free','--instrument=program',
+                '--output',longest],check=True,timeout=8)
+        assert longest.is_file() and Path(str(longest)+'.map.json').is_file()
+        run(7,dest=Path(str(longest)+'x'))
+        for fault in ('bad-column','bad-header','bad-guard','missing-close',
+                      'bad-depth','bad-order','offset','scope','crash','truncated','timeout'):
             run(6,fault=fault)
         run(7,fault='close')
         run(7,dest=src)
@@ -175,6 +204,8 @@ def compile_job(directory, source, fmt, kind, label):
     flags+=[file]
     if kind=='sdk':
         flags+=[SDK/'build/libcobotel.a','-lcurl']
+    if isinstance(kind,Path):
+        flags+=[kind]
     if kind=='stub':
         flags+=[ROOT/'build/bin/stub.o']
     sp.run(flags,check=True,cwd=directory,timeout=45)

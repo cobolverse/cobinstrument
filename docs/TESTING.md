@@ -1,7 +1,7 @@
 # Testing
 
 Run `make validate` for code checks, 40 Cutlass planner tests, 5,000
-direct event cases, 5,000 generated source transformations, differential
+direct event cases, 5,000 generated program transformations and 5,000 statement plans, differential
 integration tests and the explorer verification. Use
 `PROP_SEED=12649 PROP_CASES=1 make property` to reproduce a source case.
 
@@ -56,3 +56,18 @@ mutation testing is the stronger check.
 - Every bug fix comes with a test that failed before the fix.
 - Never delete, skip or weaken a test to get green.
 - Assert exact values.
+
+
+## Statement regression suite
+
+`make golden` runs tests/integration/statements.py against SORTER, free
+programs and the two pinned benchmarks. The failure stub changes the return
+register on every call. The tests compare branching, loop termination,
+child ancestry and operation order after failed pushes and pops. They
+compile deliberately altered generated programs to verify detection of
+missing restoration, unsafe parent selection, a missing session guard and
+an off-by-one budget. The separate 54-mutant library score covers CICHECK.
+
+`tests/property/sites.py` independently generates original line positions
+and expected site ranges. The deterministic seed is replayable with
+`PROP_SEED=12649 PROP_CASES=1 make property`.

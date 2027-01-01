@@ -1,6 +1,6 @@
 # Statement acceptance plan
 
-The following are proposed checks. These results have not been measured.
+See IMPLEMENTATION.md for the verification commands and measured results.
 
 | ID | Input | Required observation |
 | --- | --- | --- |
